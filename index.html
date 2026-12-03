@@ -389,9 +389,13 @@
 
                     <!-- Info Nama & Jabatan yang Login + Tombol Keluar di Kanan Atas -->
                     <div class="flex items-center gap-1.5 sm:gap-3 ml-auto shrink-0">
-                        <span id="onlineUsersBadge" class="inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] sm:text-xs font-bold shrink-0" title="Jumlah Anggota Sedang Login">
+                        <span id="cloudSyncBadge" class="inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-[10px] sm:text-xs font-bold shrink-0" title="Status Sinkronisasi Antar-HP">
+                            <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
+                            <span id="cloudSyncText">Menyambung...</span>
+                        </span>
+                        <span id="onlineUsersBadge" class="inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-emerald-50 text-emerald-800 border border-emerald-200 text-[11px] sm:text-xs font-bold shrink-0" title="Jumlah Anggota Sedang Online">
                             <i data-lucide="user-check" class="w-3.5 h-3.5 text-emerald-700"></i>
-                            <span id="onlineUsersCount">1</span>
+                            <span id="onlineUsersCount">1/48</span>
                         </span>
                         <button type="button" id="openProfileEditBtn" class="text-right leading-tight px-1.5 py-1 sm:px-2.5 sm:py-1.5 rounded-xl hover:bg-slate-100 active:bg-slate-200 transition group max-w-[112px] sm:max-w-[220px]" title="Ubah Nama & Nomor HP">
                             <div id="headerUserGreeting" class="text-[11px] sm:text-sm font-bold text-slate-900 group-hover:text-emerald-700 truncate flex items-center justify-end gap-1">
@@ -408,16 +412,6 @@
                 </div>
             </div>
         </header>
-
-        <!-- Read-Only Notification Banner for Regular Members -->
-        <div id="readOnlyBanner" class="hidden bg-amber-50 border-b border-amber-200 px-4 py-2.5 text-amber-900 text-xs sm:text-sm no-print">
-            <div class="max-w-7xl mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="eye" class="w-4 h-4 text-amber-600 shrink-0"></i>
-                    <span>Halo <strong id="bannerMemberName">Anggota</strong>, Anda masuk dalam <strong>Mode Lihat Saja (Read-Only)</strong> untuk memantau pembukuan Kas Utama. Perubahan data hanya dapat dilakukan oleh <strong>Presiden, Menteri Keuangan, dan Menteri Sekretaris Negara</strong>.</span>
-                </div>
-            </div>
-        </div>
 
         <!-- Main Workspace -->
         <main class="flex-1 max-w-7xl w-full mx-auto px-3 sm:px-6 lg:px-8 py-4 sm:py-6 space-y-4 sm:space-y-6">
@@ -784,7 +778,7 @@
                                 <tr>
                                     <th class="py-3 px-4">ID</th>
                                     <th class="py-3 px-4">Nama Lengkap</th>
-                                    <th class="py-3 px-4">Jabatan</th>
+                                    <th class="py-3 px-4">Alamat</th>
                                     <th class="py-3 px-4">No. HP</th>
                                     <th class="py-3 px-4 text-right">Total Kas</th>
                                     <th class="py-3 px-4 admin-only">Sandi</th>
@@ -804,8 +798,11 @@
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
                     <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
                         <div>
-                            <h3 class="font-bold text-slate-900 text-sm sm:text-base">Ruang Chat Anggota GMS</h3>
-                            <p class="text-xs text-slate-500">Diskusi anggota &amp; info singkat kondisi jalan.</p>
+                            <div class="flex items-center gap-2">
+                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Ruang Chat Anggota GMS</h3>
+                                <span id="chatRealtimeStatusPill" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Live</span>
+                            </div>
+                            <p class="text-xs text-slate-500">Diskusi real-time antar-HP &amp; info singkat kondisi jalan.</p>
                         </div>
                         <button type="button" id="clearChatBtn" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">Bersihkan</button>
                     </div>
@@ -969,16 +966,16 @@
             <form id="memberForm" class="space-y-3.5">
                 <input type="hidden" id="editMemberOriginalId">
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">ID Anggota</label>
-                    <input type="text" id="memberIdField" required placeholder="Contoh: GMS 049" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ID Anggota <span class="text-[11px] font-normal text-indigo-700">(Dapat diubah khusus pengurus)</span></label>
+                    <input type="text" id="memberIdField" required placeholder="Contoh: GMS 049" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">Nama Lengkap</label>
                     <input type="text" id="memberNameField" required class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
                 <div>
-                    <label class="block text-xs font-semibold text-slate-600 mb-1">Jabatan</label>
-                    <input type="text" id="memberRoleField" required placeholder="Contoh: Anggota" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">Alamat</label>
+                    <input type="text" id="memberAddressField" placeholder="Contoh: Kebumen / Alamat Lengkap" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm">
                 </div>
                 <div>
                     <label class="block text-xs font-semibold text-slate-600 mb-1">No. HP / WhatsApp</label>
@@ -991,6 +988,34 @@
                 <div class="flex justify-end gap-2 pt-2">
                     <button type="button" class="close-modal-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
                     <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-indigo-600 hover:bg-indigo-700 text-white">Simpan Anggota</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal Ubah ID Anggota (Khusus Pengurus) -->
+    <div id="changeMemberIdModal" class="fixed inset-0 bg-slate-900/50 backdrop-blur-xs z-50 hidden items-center justify-center p-3 sm:p-4 overflow-y-auto">
+        <div class="bg-white rounded-2xl shadow-xl max-w-md w-full p-5 sm:p-6 border border-slate-100 my-auto max-h-[90dvh] overflow-y-auto">
+            <div class="flex items-center justify-between mb-4">
+                <h3 class="text-base font-extrabold text-slate-900">Ubah ID Anggota</h3>
+                <button type="button" class="close-modal-btn p-1 rounded-lg text-slate-400 hover:bg-slate-100">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+            <p class="text-xs text-slate-500 mb-3" id="changeMemberIdSubtitle">Mengubah ID akan otomatis memindahkan seluruh data setoran kas anggota ini ke ID baru.</p>
+            <form id="changeMemberIdForm" class="space-y-3.5">
+                <input type="hidden" id="changeIdOldField">
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ID Saat Ini</label>
+                    <input type="text" id="changeIdCurrentDisplay" readonly disabled class="w-full px-3.5 py-2 rounded-xl border border-slate-200 bg-slate-100 text-slate-600 text-sm font-mono">
+                </div>
+                <div>
+                    <label class="block text-xs font-semibold text-slate-600 mb-1">ID Baru</label>
+                    <input type="text" id="changeIdNewField" required placeholder="Contoh: GMS 050" class="w-full px-3.5 py-2 rounded-xl border border-slate-300 text-sm font-mono uppercase">
+                </div>
+                <div class="flex justify-end gap-2 pt-2">
+                    <button type="button" class="close-modal-btn px-4 py-2 rounded-xl text-xs font-semibold text-slate-600 hover:bg-slate-100">Batal</button>
+                    <button type="submit" class="px-4 py-2 rounded-xl text-xs font-bold bg-amber-600 hover:bg-amber-700 text-white">Simpan Perubahan ID</button>
                 </div>
             </form>
         </div>
@@ -1261,6 +1286,133 @@
             setTimeout(() => toast.remove(), 3200);
         }
 
+        function setCloudSyncStatus(state, labelText) {
+            const badge = document.getElementById('cloudSyncBadge');
+            const dot = document.getElementById('cloudSyncDot');
+            const textEl = document.getElementById('cloudSyncText');
+            const chatPill = document.getElementById('chatRealtimeStatusPill');
+            if (textEl) textEl.textContent = labelText || 'Live';
+            if (badge && dot) {
+                badge.className = 'inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl border text-[10px] sm:text-xs font-bold shrink-0 ' +
+                    (state === 'online'
+                        ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                        : state === 'error'
+                            ? 'bg-rose-50 text-rose-800 border-rose-200'
+                            : 'bg-amber-50 text-amber-800 border-amber-200');
+                dot.className = 'w-2 h-2 rounded-full ' +
+                    (state === 'online'
+                        ? 'bg-emerald-500'
+                        : state === 'error'
+                            ? 'bg-rose-500'
+                            : 'bg-amber-500 animate-pulse');
+            }
+            if (chatPill) {
+                chatPill.textContent = state === 'online' ? 'Real-Time Aktif' : 'Menghubungkan...';
+            }
+        }
+
+        function mergeMembersWithDefaults(rawMembers) {
+            const list = Array.isArray(rawMembers) && rawMembers.length > 0 ? rawMembers : DEFAULT_MEMBERS;
+            return list.map(mem => {
+                const matchedDefault = DEFAULT_MEMBERS.find(dm => normalizeIdKey(dm.id) === normalizeIdKey(mem.id));
+                if (matchedDefault && (!mem.name || mem.name === 'H. Bambang Sutrisno')) {
+                    return {
+                        ...mem,
+                        name: matchedDefault.name,
+                        address: mem.address !== undefined ? mem.address : (matchedDefault.address || '')
+                    };
+                }
+                return {
+                    ...mem,
+                    address: mem.address !== undefined ? mem.address : ''
+                };
+            });
+        }
+
+        function applyIncomingDatabaseSnapshot(parsed) {
+            if (!parsed || typeof parsed !== 'object') return;
+            appData = {
+                members: mergeMembersWithDefaults(parsed.members),
+                kepengurusanList: Array.isArray(parsed.kepengurusanList) && parsed.kepengurusanList.length > 0
+                    ? parsed.kepengurusanList
+                    : cloneDefaultKepengurusan(),
+                payments: parsed.payments && typeof parsed.payments === 'object' ? parsed.payments : appData.payments || {},
+                kasIncomes: Array.isArray(parsed.kasIncomes) ? parsed.kasIncomes : [],
+                expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
+                sosialTransactions: Array.isArray(parsed.sosialTransactions) ? parsed.sosialTransactions : [],
+                chats: Array.isArray(parsed.chats) ? parsed.chats : appData.chats || []
+            };
+            appData.members.forEach(m => {
+                if (!appData.payments[m.id]) {
+                    appData.payments[m.id] = {};
+                    for (let i = 0; i < 12; i++) appData.payments[m.id][i] = 0;
+                }
+            });
+            try {
+                writeStore('localStorage', STORAGE_KEY, JSON.stringify(appData));
+            } catch (_) {}
+            if (currentSession) {
+                const updatedSelf = appData.members.find(m => normalizeIdKey(m.id) === normalizeIdKey(currentSession.id));
+                if (updatedSelf) {
+                    currentSession.name = updatedSelf.name;
+                    currentSession.role = updatedSelf.role;
+                    currentSession.phone = updatedSelf.phone || '';
+                }
+                refreshAllViews();
+            }
+        }
+
+        function saveDatabase() {
+            try {
+                const payload = JSON.stringify(appData);
+                writeStore('localStorage', STORAGE_KEY, payload);
+            } catch (_) {
+                showToast('Penyimpanan lokal terbatas di perangkat ini.', 'warning');
+            }
+            if (typeof window.__gmsCloudPushState === 'function') {
+                window.__gmsCloudPushState(appData);
+            }
+        }
+
+        function loadDatabase() {
+            try {
+                const raw = readStore('localStorage', STORAGE_KEY);
+                if (!raw) return;
+                const parsed = JSON.parse(raw);
+                if (parsed && Array.isArray(parsed.members) && parsed.members.length > 0) {
+                    applyIncomingDatabaseSnapshot(parsed);
+                }
+            } catch (_) {}
+        }
+
+        window.__gmsOnRemoteStateUpdated = function (remoteState) {
+            if (!remoteState) return;
+            applyIncomingDatabaseSnapshot(remoteState);
+        };
+
+        window.__gmsOnRemoteChatsUpdated = function (remoteChats) {
+            if (!Array.isArray(remoteChats)) return;
+            appData.chats = remoteChats;
+            try {
+                writeStore('localStorage', STORAGE_KEY, JSON.stringify(appData));
+            } catch (_) {}
+            renderChatMessages();
+        };
+
+        window.__gmsOnRemoteOnlineCountUpdated = function (count) {
+            updateOnlineRatioDisplay(count);
+        };
+
+        window.__gmsGetCurrentSession = function () {
+            return currentSession;
+        };
+
+        window.__gmsGetInitialAppData = function () {
+            return appData;
+        };
+
+        window.__gmsSetCloudSyncStatus = setCloudSyncStatus;
+
         function openConfirmModal(title, message, onConfirm) {
             const modal = document.getElementById('confirmModal');
             const titleEl = document.getElementById('confirmTitle');
@@ -1288,52 +1440,6 @@
             };
             okBtn.addEventListener('click', handleOk);
             cancelBtn.addEventListener('click', cleanup);
-        }
-
-        function saveDatabase() {
-            try {
-                const payload = JSON.stringify(appData);
-                writeStore('localStorage', STORAGE_KEY, payload);
-            } catch (_) {
-                showToast('Penyimpanan lokal terbatas di perangkat ini.', 'warning');
-            }
-        }
-
-        function loadDatabase() {
-            try {
-                const raw = readStore('localStorage', STORAGE_KEY);
-                if (!raw) return;
-                const parsed = JSON.parse(raw);
-                if (parsed && Array.isArray(parsed.members) && parsed.members.length > 0) {
-                    appData = {
-                        members: parsed.members.map(mem => {
-                            const matchedDefault = DEFAULT_MEMBERS.find(dm => normalizeIdKey(dm.id) === normalizeIdKey(mem.id));
-                            if (matchedDefault && (!mem.name || mem.name === 'H. Bambang Sutrisno' || mem.name !== matchedDefault.name)) {
-                                return {
-                                    ...mem,
-                                    name: matchedDefault.name,
-                                    role: mem.role || matchedDefault.role
-                                };
-                            }
-                            return mem;
-                        }),
-                        kepengurusanList: Array.isArray(parsed.kepengurusanList) && parsed.kepengurusanList.length > 0
-                            ? parsed.kepengurusanList
-                            : cloneDefaultKepengurusan(),
-                        payments: parsed.payments && typeof parsed.payments === 'object' ? parsed.payments : {},
-                        kasIncomes: Array.isArray(parsed.kasIncomes) ? parsed.kasIncomes : [],
-                        expenses: Array.isArray(parsed.expenses) ? parsed.expenses : [],
-                        sosialTransactions: Array.isArray(parsed.sosialTransactions) ? parsed.sosialTransactions : [],
-                        chats: Array.isArray(parsed.chats) ? parsed.chats : []
-                    };
-                    appData.members.forEach(m => {
-                        if (!appData.payments[m.id]) {
-                            appData.payments[m.id] = {};
-                            for (let i = 0; i < 12; i++) appData.payments[m.id][i] = 0;
-                        }
-                    });
-                }
-            } catch (_) {}
         }
 
         function getOnlineIds() {
@@ -1375,11 +1481,17 @@
                 writeStore('sessionStorage', SESSION_KEY, JSON.stringify(currentSession));
                 writeStore('localStorage', SESSION_KEY, JSON.stringify(currentSession));
             } catch (_) {}
+            if (typeof window.__gmsCloudSetPresence === 'function') {
+                window.__gmsCloudSetPresence(currentSession, true);
+            }
         }
 
         function clearSession() {
             if (currentSession && currentSession.id) {
                 unmarkMemberOnline(currentSession.id);
+                if (typeof window.__gmsCloudSetPresence === 'function') {
+                    window.__gmsCloudSetPresence(currentSession, false);
+                }
             }
             currentSession = null;
             try {
@@ -1500,7 +1612,7 @@
             const greetingEl = document.getElementById('ethicsMemberGreeting');
             if (greetingEl) {
                 greetingEl.textContent = currentSession
-                    ? `Anggota: ${currentSession.id} - ${currentSession.name} (${currentSession.role})`
+                    ? `Anggota: ${currentSession.id} - ${currentSession.name}`
                     : 'Anggota: -';
             }
             document.getElementById('codeOfEthicsScreen')?.classList.remove('hidden');
@@ -1570,29 +1682,26 @@
             if (addMemberBtn) {
                 addMemberBtn.classList.toggle('hidden', !canManage);
             }
-            const banner = document.getElementById('readOnlyBanner');
-            if (banner) {
-                banner.classList.toggle('hidden', isAdmin || !currentSession);
-                const nameEl = document.getElementById('bannerMemberName');
-                if (nameEl && currentSession) {
-                    nameEl.textContent = `${currentSession.id} - ${currentSession.name}`;
-                }
-            }
             syncKepengurusanSystemPanelVisibility();
         }
 
         function updateHeaderAndOnlineBadge() {
             const nameEl = document.getElementById('headerUserNameText');
             const subEl = document.getElementById('headerUserSub');
-            const onlineEl = document.getElementById('onlineUsersCount');
             if (currentSession) {
                 if (nameEl) nameEl.textContent = currentSession.name || 'Anggota';
                 if (subEl) subEl.textContent = `${currentSession.id} • HP: ${currentSession.phone || '-'}`;
             }
-            if (onlineEl) {
-                const count = Math.max(1, getOnlineIds().length);
-                onlineEl.textContent = String(count);
-            }
+            const activeCount = Math.max(1, getOnlineIds().length);
+            updateOnlineRatioDisplay(activeCount);
+        }
+
+        function updateOnlineRatioDisplay(activeCount) {
+            const onlineEl = document.getElementById('onlineUsersCount');
+            if (!onlineEl) return;
+            const totalMembers = Math.max(1, (appData.members && appData.members.length) || DEFAULT_MEMBERS.length || 48);
+            const safeOnline = Math.min(totalMembers, Math.max(1, Number(activeCount || 1)));
+            onlineEl.textContent = `${safeOnline}/${totalMembers}`;
         }
 
         function calculateKasSummary() {
@@ -1915,7 +2024,7 @@
                 !query ||
                 String(m.id || '').toLowerCase().includes(query) ||
                 String(m.name || '').toLowerCase().includes(query) ||
-                String(m.role || '').toLowerCase().includes(query)
+                String(m.address || '').toLowerCase().includes(query)
             );
 
             tbody.innerHTML = filtered.map(m => {
@@ -1925,11 +2034,12 @@
                     <tr class="hover:bg-slate-50/80">
                         <td class="py-3 px-4 font-mono font-bold text-slate-700 whitespace-nowrap">${m.id || '-'}</td>
                         <td class="py-3 px-4 font-semibold text-slate-900">${m.name || '-'}</td>
-                        <td class="py-3 px-4 text-slate-600">${m.role || 'Anggota'}</td>
+                        <td class="py-3 px-4 text-slate-600">${m.address || '-'}</td>
                         <td class="py-3 px-4 text-slate-600 whitespace-nowrap">${m.phone || '-'}</td>
                         <td class="py-3 px-4 text-right font-bold text-emerald-700 whitespace-nowrap">${formatRupiah(totalMemberKas)}</td>
                         <td class="py-3 px-4 font-mono text-xs text-slate-500 ${isAdmin ? '' : 'hidden'}">${m.pin || '1234'}</td>
                         <td class="py-3 px-4 text-center whitespace-nowrap ${canManage ? '' : 'hidden'}">
+                            <button type="button" data-change-id-member="${m.id}" class="text-amber-700 hover:text-amber-900 font-bold text-xs mr-2">Ubah ID</button>
                             <button type="button" data-edit-member="${m.id}" class="text-indigo-600 hover:text-indigo-800 font-bold text-xs mr-2">Edit</button>
                             <button type="button" data-del-member="${m.id}" class="text-rose-600 hover:text-rose-800 font-bold text-xs">Hapus</button>
                         </td>
@@ -1937,6 +2047,9 @@
                 `;
             }).join('');
 
+            tbody.querySelectorAll('[data-change-id-member]').forEach(btn => {
+                btn.addEventListener('click', () => openChangeMemberIdModal(btn.getAttribute('data-change-id-member')));
+            });
             tbody.querySelectorAll('[data-edit-member]').forEach(btn => {
                 btn.addEventListener('click', () => openMemberFormModal(btn.getAttribute('data-edit-member')));
             });
@@ -1957,20 +2070,24 @@
         function renderChatMessages() {
             const listEl = document.getElementById('chatMessagesList');
             if (!listEl) return;
-            const chats = appData.chats || [];
+            const chats = (appData.chats || []).slice().sort((a, b) => Number(a.ts || 0) - Number(b.ts || 0));
             if (chats.length === 0) {
                 listEl.innerHTML = `<p class="text-center text-xs text-slate-400 py-8">Belum ada pesan di ruang diskusi GMS.</p>`;
                 return;
             }
-            listEl.innerHTML = chats.map(c => `
-                <div class="bg-white rounded-2xl p-3 border border-slate-200/80 shadow-2xs space-y-1">
-                    <div class="flex items-center justify-between gap-2 text-[11px]">
-                        <span class="font-bold text-emerald-800">${c.sender || 'Anggota GMS'}</span>
-                        <span class="text-slate-400">${c.time || ''}</span>
+            const myIdKey = currentSession ? normalizeIdKey(currentSession.id) : '';
+            listEl.innerHTML = chats.map(c => {
+                const isMine = myIdKey && normalizeIdKey(c.senderId || '') === myIdKey;
+                return `
+                    <div class="rounded-2xl p-3 border shadow-2xs space-y-1 ${isMine ? 'bg-emerald-50/90 border-emerald-200 ml-4' : 'bg-white border-slate-200/80 mr-4'}">
+                        <div class="flex items-center justify-between gap-2 text-[11px]">
+                            <span class="font-bold ${isMine ? 'text-emerald-900' : 'text-emerald-800'}">${c.sender || 'Anggota GMS'}</span>
+                            <span class="text-slate-400">${c.time || ''}</span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-slate-700 break-words">${c.text || ''}</p>
                     </div>
-                    <p class="text-xs sm:text-sm text-slate-700 break-words">${c.text || ''}</p>
-                </div>
-            `).join('');
+                `;
+            }).join('');
             listEl.scrollTop = listEl.scrollHeight;
         }
 
@@ -2020,7 +2137,7 @@
         function closeAllModals() {
             [
                 'confirmModal', 'paymentModal', 'kasIncomeModal', 'kasExpenseModal',
-                'sosialModal', 'memberFormModal', 'profileEditModal', 'changePinModal', 'forgotPinModal'
+                'sosialModal', 'memberFormModal', 'changeMemberIdModal', 'profileEditModal', 'changePinModal', 'forgotPinModal'
             ].forEach(id => {
                 const el = document.getElementById(id);
                 if (el) {
@@ -2064,11 +2181,15 @@
         }
 
         function openMemberFormModal(editId = null) {
+            if (!canManageMembers(currentSession)) {
+                showToast('Hanya pengurus yang dapat mengubah data anggota.', 'warning');
+                return;
+            }
             const titleEl = document.getElementById('memberFormModalTitle');
             const origInput = document.getElementById('editMemberOriginalId');
             const idInput = document.getElementById('memberIdField');
             const nameInput = document.getElementById('memberNameField');
-            const roleInput = document.getElementById('memberRoleField');
+            const addressInput = document.getElementById('memberAddressField');
             const phoneInput = document.getElementById('memberPhoneField');
             const pinInput = document.getElementById('memberPinField');
 
@@ -2079,7 +2200,7 @@
                 if (origInput) origInput.value = found.id;
                 if (idInput) idInput.value = found.id;
                 if (nameInput) nameInput.value = found.name || '';
-                if (roleInput) roleInput.value = found.role || 'Anggota';
+                if (addressInput) addressInput.value = found.address || '';
                 if (phoneInput) phoneInput.value = found.phone || '';
                 if (pinInput) pinInput.value = found.pin || '1234';
             } else {
@@ -2087,11 +2208,59 @@
                 if (origInput) origInput.value = '';
                 if (idInput) idInput.value = '';
                 if (nameInput) nameInput.value = '';
-                if (roleInput) roleInput.value = 'Anggota';
+                if (addressInput) addressInput.value = '';
                 if (phoneInput) phoneInput.value = '';
                 if (pinInput) pinInput.value = '1234';
             }
             openModal('memberFormModal');
+        }
+
+        function openChangeMemberIdModal(targetId) {
+            if (!canManageMembers(currentSession)) {
+                showToast('Hanya pengurus yang dapat mengubah ID Anggota.', 'warning');
+                return;
+            }
+            const found = appData.members.find(m => m.id === targetId);
+            if (!found) return;
+            const oldField = document.getElementById('changeIdOldField');
+            const curDisplay = document.getElementById('changeIdCurrentDisplay');
+            const newField = document.getElementById('changeIdNewField');
+            const subEl = document.getElementById('changeMemberIdSubtitle');
+            if (oldField) oldField.value = found.id;
+            if (curDisplay) curDisplay.value = `${found.id} (${found.name})`;
+            if (newField) newField.value = found.id;
+            if (subEl) subEl.textContent = `Ubah ID untuk ${found.name}. Seluruh setoran kas bulanan akan ikut berpindah ke ID baru.`;
+            openModal('changeMemberIdModal');
+        }
+
+        function applyMemberIdChange(oldId, rawNewId) {
+            if (!canManageMembers(currentSession)) {
+                showToast('Hanya pengurus yang dapat mengubah ID Anggota.', 'warning');
+                return false;
+            }
+            const cleanNewId = normalizeIdKey(rawNewId);
+            if (!cleanNewId) {
+                showToast('ID baru tidak valid.', 'error');
+                return false;
+            }
+            const idx = appData.members.findIndex(m => m.id === oldId);
+            if (idx === -1) return false;
+
+            if (cleanNewId !== oldId && appData.members.some(m => normalizeIdKey(m.id) === cleanNewId)) {
+                showToast(`ID ${cleanNewId} sudah digunakan anggota lain.`, 'error');
+                return false;
+            }
+
+            appData.members[idx].id = cleanNewId;
+            if (oldId !== cleanNewId) {
+                appData.payments[cleanNewId] = appData.payments[oldId] || {};
+                delete appData.payments[oldId];
+                if (currentSession && normalizeIdKey(currentSession.id) === normalizeIdKey(oldId)) {
+                    currentSession.id = cleanNewId;
+                    saveSession(currentSession);
+                }
+            }
+            return true;
         }
 
         function downloadFileContent(filename, content, mimeType) {
@@ -2481,12 +2650,32 @@
             });
 
             document.getElementById('addMemberModalBtn')?.addEventListener('click', () => openMemberFormModal(null));
+            document.getElementById('changeMemberIdForm')?.addEventListener('submit', e => {
+                e.preventDefault();
+                if (!canManageMembers(currentSession)) {
+                    showToast('Hanya pengurus yang dapat mengubah ID Anggota.', 'warning');
+                    return;
+                }
+                const oldId = String(document.getElementById('changeIdOldField')?.value || '').trim();
+                const rawNewId = String(document.getElementById('changeIdNewField')?.value || '').trim();
+                if (!oldId || !rawNewId) return;
+                if (applyMemberIdChange(oldId, rawNewId)) {
+                    saveDatabase();
+                    closeAllModals();
+                    refreshAllViews();
+                    showToast(`ID Anggota berhasil diubah menjadi ${normalizeIdKey(rawNewId)}.`, 'success');
+                }
+            });
             document.getElementById('memberForm')?.addEventListener('submit', e => {
                 e.preventDefault();
+                if (!canManageMembers(currentSession)) {
+                    showToast('Hanya pengurus yang dapat menyimpan data anggota.', 'warning');
+                    return;
+                }
                 const origId = String(document.getElementById('editMemberOriginalId')?.value || '').trim();
                 const newId = normalizeIdKey(document.getElementById('memberIdField')?.value || '');
                 const name = String(document.getElementById('memberNameField')?.value || '').trim();
-                const role = String(document.getElementById('memberRoleField')?.value || 'Anggota').trim();
+                const address = String(document.getElementById('memberAddressField')?.value || '').trim();
                 const phone = String(document.getElementById('memberPhoneField')?.value || '').trim();
                 const pin = String(document.getElementById('memberPinField')?.value || '1234').trim();
                 if (!newId || !name) return;
@@ -2494,10 +2683,21 @@
                 if (origId) {
                     const idx = appData.members.findIndex(m => m.id === origId);
                     if (idx !== -1) {
-                        appData.members[idx] = { id: newId, name, role, phone, pin };
+                        if (origId !== newId && appData.members.some(m => normalizeIdKey(m.id) === newId)) {
+                            showToast(`ID ${newId} sudah digunakan anggota lain.`, 'error');
+                            return;
+                        }
+                        const existingRole = appData.members[idx].role || 'Anggota';
+                        appData.members[idx] = { id: newId, name, role: existingRole, address, phone, pin };
                         if (origId !== newId && appData.payments[origId]) {
                             appData.payments[newId] = appData.payments[origId];
                             delete appData.payments[origId];
+                        }
+                        if (currentSession && normalizeIdKey(currentSession.id) === normalizeIdKey(origId)) {
+                            currentSession.id = newId;
+                            currentSession.name = name;
+                            currentSession.phone = phone;
+                            saveSession(currentSession);
                         }
                     }
                 } else {
@@ -2505,7 +2705,7 @@
                         showToast('ID Anggota sudah terdaftar.', 'error');
                         return;
                     }
-                    appData.members.push({ id: newId, name, role, phone, pin });
+                    appData.members.push({ id: newId, name, role: 'Anggota', address, phone, pin });
                     appData.payments[newId] = {};
                     for (let i = 0; i < 12; i++) appData.payments[newId][i] = 0;
                 }
@@ -2533,22 +2733,39 @@
                 const now = new Date();
                 const timeStr = `${String(now.getHours()).padStart(2, '0')}:${String(now.getMinutes()).padStart(2, '0')}`;
                 const senderLabel = currentSession ? `${currentSession.name} (${currentSession.id})` : 'Anggota GMS';
-                appData.chats.push({
-                    id: 'chat_' + Date.now(),
+                const newMsg = {
+                    id: 'chat_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+                    senderId: currentSession ? normalizeIdKey(currentSession.id) : '',
                     sender: senderLabel,
                     text,
-                    time: timeStr
-                });
+                    time: timeStr,
+                    ts: Date.now()
+                };
+                appData.chats.push(newMsg);
                 if (input) input.value = '';
-                saveDatabase();
+                try {
+                    writeStore('localStorage', STORAGE_KEY, JSON.stringify(appData));
+                } catch (_) {}
                 renderChatMessages();
+                if (typeof window.__gmsCloudSendChat === 'function') {
+                    window.__gmsCloudSendChat(newMsg);
+                } else {
+                    saveDatabase();
+                }
             });
 
             document.getElementById('clearChatBtn')?.addEventListener('click', () => {
                 openConfirmModal('Bersihkan Chat', 'Hapus seluruh riwayat pesan ruang chat?', () => {
                     appData.chats = [];
-                    saveDatabase();
+                    try {
+                        writeStore('localStorage', STORAGE_KEY, JSON.stringify(appData));
+                    } catch (_) {}
                     renderChatMessages();
+                    if (typeof window.__gmsCloudClearChats === 'function') {
+                        window.__gmsCloudClearChats();
+                    } else {
+                        saveDatabase();
+                    }
                     showToast('Riwayat chat dibersihkan.', 'success');
                 });
             });
@@ -2614,6 +2831,217 @@
             }
         }, 1200);
     })();
+    </script>
+
+    <!-- Sinkronisasi Cloud Real-Time (Kas, Dana Sosial, Anggota, & Ruang Chat Antar-HP) -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+        import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+        import { getFirestore, doc, setDoc, getDoc, collection, onSnapshot, deleteDoc, getDocs } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+        const setStatus = (state, text) => {
+            if (typeof window.__gmsSetCloudSyncStatus === 'function') {
+                window.__gmsSetCloudSyncStatus(state, text);
+            }
+        };
+
+        async function startRealtimeCloudSync() {
+            try {
+                if (typeof __firebase_config === 'undefined' || !__firebase_config) {
+                    setStatus('error', 'Mode Lokal');
+                    return;
+                }
+                const firebaseConfig = typeof __firebase_config === 'string'
+                    ? JSON.parse(__firebase_config)
+                    : __firebase_config;
+                const appId = typeof __app_id !== 'undefined' && __app_id ? __app_id : 'gms-kas-app';
+
+                const app = initializeApp(firebaseConfig);
+                const auth = getAuth(app);
+                const db = getFirestore(app);
+
+                if (typeof __initial_auth_token !== 'undefined' && __initial_auth_token) {
+                    await signInWithCustomToken(auth, __initial_auth_token);
+                } else {
+                    await signInAnonymously(auth);
+                }
+
+                const user = auth.currentUser;
+                if (!user) {
+                    setStatus('error', 'Mode Lokal');
+                    return;
+                }
+
+                const ledgerDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'gms_shared', 'main_ledger');
+                const chatsColRef = collection(db, 'artifacts', appId, 'public', 'data', 'gms_chats');
+                const presenceColRef = collection(db, 'artifacts', appId, 'public', 'data', 'gms_presence');
+
+                let isApplyingRemote = false;
+
+                // Inisialisasi dokumen kas jika belum ada di cloud
+                try {
+                    const existingSnap = await getDoc(ledgerDocRef);
+                    if (!existingSnap.exists() && typeof window.__gmsGetInitialAppData === 'function') {
+                        const initial = window.__gmsGetInitialAppData();
+                        await setDoc(ledgerDocRef, {
+                            members: initial.members || [],
+                            kepengurusanList: initial.kepengurusanList || [],
+                            paymentsJson: JSON.stringify(initial.payments || {}),
+                            kasIncomes: initial.kasIncomes || [],
+                            expenses: initial.expenses || [],
+                            sosialTransactions: initial.sosialTransactions || [],
+                            updatedAt: Date.now()
+                        });
+                    }
+                } catch (_) {}
+
+                // Listener real-time laporan kas, Dana Sosial, anggota, dan kepengurusan
+                onSnapshot(ledgerDocRef, (snap) => {
+                    if (!snap.exists()) return;
+                    const data = snap.data() || {};
+                    let parsedPayments = {};
+                    try {
+                        parsedPayments = data.paymentsJson ? JSON.parse(data.paymentsJson) : (data.payments || {});
+                    } catch (_) {
+                        parsedPayments = {};
+                    }
+                    isApplyingRemote = true;
+                    try {
+                        if (typeof window.__gmsOnRemoteStateUpdated === 'function') {
+                            window.__gmsOnRemoteStateUpdated({
+                                members: data.members || [],
+                                kepengurusanList: data.kepengurusanList || [],
+                                payments: parsedPayments,
+                                kasIncomes: data.kasIncomes || [],
+                                expenses: data.expenses || [],
+                                sosialTransactions: data.sosialTransactions || []
+                            });
+                        }
+                    } finally {
+                        isApplyingRemote = false;
+                    }
+                    setStatus('online', 'Real-Time');
+                }, () => {
+                    setStatus('error', 'Offline');
+                });
+
+                // Listener real-time ruang chat anggota (setiap pesan dokumen tersendiri agar tidak saling menimpa)
+                onSnapshot(chatsColRef, (querySnap) => {
+                    const messages = [];
+                    querySnap.forEach((docItem) => {
+                        const d = docItem.data();
+                        if (d && d.text) {
+                            messages.push({
+                                id: docItem.id,
+                                senderId: d.senderId || '',
+                                sender: d.sender || 'Anggota GMS',
+                                text: d.text,
+                                time: d.time || '',
+                                ts: Number(d.ts || 0)
+                            });
+                        }
+                    });
+                    messages.sort((a, b) => a.ts - b.ts);
+                    if (typeof window.__gmsOnRemoteChatsUpdated === 'function') {
+                        window.__gmsOnRemoteChatsUpdated(messages);
+                    }
+                    setStatus('online', 'Real-Time');
+                }, () => {});
+
+                // Listener anggota online real-time
+                onSnapshot(presenceColRef, (querySnap) => {
+                    const now = Date.now();
+                    let activeCount = 0;
+                    querySnap.forEach((docItem) => {
+                        const d = docItem.data();
+                        if (d && d.online && (now - Number(d.lastSeen || 0)) < 10 * 60 * 1000) {
+                            activeCount++;
+                        }
+                    });
+                    if (typeof window.__gmsOnRemoteOnlineCountUpdated === 'function') {
+                        window.__gmsOnRemoteOnlineCountUpdated(activeCount);
+                    }
+                }, () => {});
+
+                window.__gmsCloudPushState = async function (latestData) {
+                    if (isApplyingRemote || !auth.currentUser || !latestData) return;
+                    try {
+                        setStatus('syncing', 'Menyimpan...');
+                        await setDoc(ledgerDocRef, {
+                            members: latestData.members || [],
+                            kepengurusanList: latestData.kepengurusanList || [],
+                            paymentsJson: JSON.stringify(latestData.payments || {}),
+                            kasIncomes: latestData.kasIncomes || [],
+                            expenses: latestData.expenses || [],
+                            sosialTransactions: latestData.sosialTransactions || [],
+                            updatedAt: Date.now()
+                        }, { merge: true });
+                        setStatus('online', 'Real-Time');
+                    } catch (_) {
+                        setStatus('error', 'Gagal Sinkron');
+                    }
+                };
+
+                window.__gmsCloudSendChat = async function (msgObj) {
+                    if (!auth.currentUser || !msgObj || !msgObj.id) return;
+                    try {
+                        const chatDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'gms_chats', msgObj.id);
+                        await setDoc(chatDocRef, {
+                            senderId: msgObj.senderId || '',
+                            sender: msgObj.sender || 'Anggota GMS',
+                            text: msgObj.text || '',
+                            time: msgObj.time || '',
+                            ts: Number(msgObj.ts || Date.now())
+                        });
+                    } catch (_) {}
+                };
+
+                window.__gmsCloudClearChats = async function () {
+                    if (!auth.currentUser) return;
+                    try {
+                        const snap = await getDocs(chatsColRef);
+                        const deletions = [];
+                        snap.forEach((docItem) => {
+                            deletions.push(deleteDoc(doc(db, 'artifacts', appId, 'public', 'data', 'gms_chats', docItem.id)));
+                        });
+                        await Promise.all(deletions);
+                    } catch (_) {}
+                };
+
+                window.__gmsCloudSetPresence = async function (sessionObj, isOnline) {
+                    if (!auth.currentUser || !sessionObj || !sessionObj.id) return;
+                    try {
+                        const cleanId = String(sessionObj.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+                        const presDocRef = doc(db, 'artifacts', appId, 'public', 'data', 'gms_presence', cleanId);
+                        await setDoc(presDocRef, {
+                            memberId: sessionObj.id,
+                            name: sessionObj.name || '',
+                            online: Boolean(isOnline),
+                            lastSeen: Date.now()
+                        }, { merge: true });
+                    } catch (_) {}
+                };
+
+                const activeSession = typeof window.__gmsGetCurrentSession === 'function'
+                    ? window.__gmsGetCurrentSession()
+                    : null;
+                if (activeSession) {
+                    window.__gmsCloudSetPresence(activeSession, true);
+                }
+                setInterval(() => {
+                    const s = typeof window.__gmsGetCurrentSession === 'function'
+                        ? window.__gmsGetCurrentSession()
+                        : null;
+                    if (s) {
+                        window.__gmsCloudSetPresence(s, true);
+                    }
+                }, 60000);
+            } catch (_) {
+                setStatus('error', 'Mode Lokal');
+            }
+        }
+
+        startRealtimeCloudSync();
     </script>
 </body>
 </html>
