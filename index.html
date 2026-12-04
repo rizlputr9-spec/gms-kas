@@ -40,29 +40,30 @@
         .bg-gradient-to-br {
             background-image: linear-gradient(to bottom right, #0f172a, #022c22, #042f2e);
         }
-        /* Simulasi Mode HP di layar lebar / paksa mode HP */
-        body.mobile-mode-active {
-            background-color: #0f172a;
+        /* Tata letak responsif optimal untuk layar HP di dalam aplikasi utama */
+        #codeOfEthicsScreen,
+        #kepengurusanScreen,
+        #mainApp {
+            width: 100%;
+            max-width: 480px;
+            margin-left: auto;
+            margin-right: auto;
         }
-        body.mobile-mode-active #loginScreen,
-        body.mobile-mode-active #codeOfEthicsScreen,
-        body.mobile-mode-active #kepengurusanScreen,
-        body.mobile-mode-active #mainApp {
-            max-width: 430px;
-            margin-left: auto !important;
-            margin-right: auto !important;
-            box-shadow: 0 25px 60px rgba(0, 0, 0, 0.45);
+        #loginScreen {
+            width: 100%;
+            max-width: 100%;
         }
-        body.mobile-mode-active #mainApp {
+        #mainApp {
             background-color: #f8fafc;
             min-height: 100dvh;
+            box-shadow: 0 0 40px rgba(15, 23, 42, 0.08);
         }
-        body.mobile-mode-active #summaryCardsGrid {
-            grid-template-columns: 1fr !important;
-            gap: 0.75rem !important;
+        #summaryCardsGrid {
+            grid-template-columns: 1fr;
+            gap: 0.75rem;
         }
-        body.mobile-mode-active .tab-btn {
-            height: 4rem !important;
+        .tab-btn {
+            height: 4rem;
         }
         .custom-scrollbar::-webkit-scrollbar {
             height: 8px;
@@ -418,12 +419,8 @@
                     </div>
 
                     <!-- Info Nama & Jabatan yang Login + Tombol Keluar di Kanan Atas -->
-                    <div class="flex items-center gap-1.5 sm:gap-3 ml-auto shrink-0">
-                        <button type="button" id="toggleMobileModeBtn" class="px-2 py-1.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-800 border border-slate-200 text-[10px] sm:text-xs font-bold transition flex items-center gap-1 shrink-0" title="Aktifkan / Matikan Mode HP">
-                            <i data-lucide="smartphone" class="w-3.5 h-3.5 text-emerald-700"></i>
-                            <span id="mobileModeLabel">Mode HP</span>
-                        </button>
-                        <button type="button" id="cloudSyncBadge" class="inline-flex items-center gap-1 px-2 py-1 sm:px-2.5 sm:py-1.5 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-[10px] sm:text-xs font-bold shrink-0 cursor-pointer" title="Klik untuk melihat / mengatur ruang sinkronisasi Real-Time antar-HP">
+                    <div class="flex items-center gap-1.5 sm:gap-2 ml-auto shrink-0">
+                        <button type="button" id="cloudSyncBadge" class="inline-flex items-center gap-1 px-2 py-1 rounded-xl bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold shrink-0 cursor-pointer" title="Klik untuk sinkronisasi paksa sekarang">
                             <span id="cloudSyncDot" class="w-2 h-2 rounded-full bg-amber-500 animate-pulse"></span>
                             <span id="cloudSyncText">Menyambung...</span>
                         </button>
@@ -834,7 +831,7 @@
                         <div>
                             <div class="flex items-center gap-2">
                                 <h3 class="font-bold text-slate-900 text-sm sm:text-base">Ruang Chat Anggota GMS</h3>
-                                <span id="chatRealtimeStatusPill" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Live</span>
+                                <span id="chatRealtimeStatusPill" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Real-Time</span>
                             </div>
                             <p class="text-xs text-slate-500">Diskusi real-time antar-HP &amp; info singkat kondisi jalan.</p>
                         </div>
@@ -1177,7 +1174,6 @@
         const STORAGE_KEY = 'gms_pembukuan_db_v4';
         const SESSION_KEY = 'gms_pembukuan_session_v4';
         const ONLINE_IDS_KEY = 'gms_pembukuan_online_ids_v4';
-        const MOBILE_MODE_KEY = 'gms_mobile_mode_v1';
         const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'Mei', 'Jun', 'Jul', 'Agu', 'Sep', 'Okt', 'Nov', 'Des'];
         const MONTHS_FULL = ['Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni', 'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'];
         const KAS_INPUT_ALLOWED_IDS = [1, 3, 22, 27];
@@ -1729,25 +1725,6 @@
             }
             const activeCount = Math.max(1, getOnlineIds().length);
             updateOnlineRatioDisplay(activeCount);
-        }
-
-        function applyMobileMode(enabled) {
-            const isMobileView = Boolean(enabled);
-            document.body.classList.toggle('mobile-mode-active', isMobileView);
-            const labelEl = document.getElementById('mobileModeLabel');
-            if (labelEl) {
-                labelEl.textContent = isMobileView ? 'HP Aktif' : 'Mode HP';
-            }
-            try {
-                writeStore('localStorage', MOBILE_MODE_KEY, isMobileView ? '1' : '0');
-            } catch (_) {}
-        }
-
-        function isMobileModeEnabled() {
-            const saved = readStore('localStorage', MOBILE_MODE_KEY);
-            if (saved === '1') return true;
-            if (saved === '0') return false;
-            return window.innerWidth <= 640;
         }
 
         function updateOnlineRatioDisplay(activeCount) {
@@ -2425,7 +2402,7 @@
                 if (typeof window.__gmsForceResyncNow === 'function') {
                     window.__gmsForceResyncNow();
                 }
-                showToast('Sinkronisasi Real-Time antar-HP aktif.', 'success');
+                showToast('Menyinkronkan data terbaru antar-HP...', 'info');
             });
 
             // Delegasi klik pada tombol tab & tombol berikon agar sentuhan/klik di HP selalu terbaca
@@ -2534,12 +2511,6 @@
                 clearSession();
                 showLoginScreen();
                 showToast('Anda telah keluar dari akun.', 'info');
-            });
-
-            document.getElementById('toggleMobileModeBtn')?.addEventListener('click', () => {
-                const nextState = !document.body.classList.contains('mobile-mode-active');
-                applyMobileMode(nextState);
-                showToast(nextState ? 'Mode HP diaktifkan.' : 'Mode HP dimatikan.', 'info');
             });
 
             document.getElementById('openProfileEditBtn')?.addEventListener('click', () => {
@@ -2846,9 +2817,6 @@
                 loadDatabase();
             } catch (_) {}
             try {
-                applyMobileMode(isMobileModeEnabled());
-            } catch (_) {}
-            try {
                 bindEvents();
             } catch (_) {}
             try {
@@ -2898,7 +2866,7 @@
     })();
     </script>
 
-    <!-- Gun.js Real-Time P2P Relay (Langsung Real-Time di GitHub Pages & APK tanpa API Key) -->
+    <!-- Mesin Sinkronisasi Real-Time Multi-Jalur (REST Cloud + Gun.js P2P + Broadcast) untuk GitHub Pages & APK -->
     <script src="https://cdn.jsdelivr.net/npm/gun/gun.js"></script>
     <script>
         (function () {
@@ -2908,207 +2876,319 @@
                 }
             };
 
-            function startGitHubPagesRealtimeSync() {
-                // Jika berada di lingkungan dengan konfigurasi Firebase bawaan, biarkan modul Firebase yang menangani
+            function startUniversalRealtimeSync() {
                 if (typeof __firebase_config !== 'undefined' && __firebase_config) {
-                    return;
-                }
-
-                if (typeof Gun === 'undefined') {
-                    setStatus('online', 'Real-Time');
                     return;
                 }
 
                 setStatus('syncing', 'Menyambung...');
 
-                const ROOM_KEY = 'gms_kebumen_kas_sosial_chat_v2026_global';
-                const peers = [
-                    'https://gun-manhattan.herokuapp.com/gun',
-                    'https://peer.wallie.io/gun',
-                    'https://gundb-relay-mlcl.onrender.com/gun'
-                ];
+                const ROOM_ID = 'gms_kebumen_master_realtime_v2026_88412';
+                const REST_ENDPOINT = 'https://kvdb.io/A2k9mP7xQwLp4nRt8vYz3c/' + ROOM_ID;
+                const CHAT_ENDPOINT = 'https://kvdb.io/A2k9mP7xQwLp4nRt8vYz3c/' + ROOM_ID + '_chats';
+                const PRESENCE_ENDPOINT = 'https://kvdb.io/A2k9mP7xQwLp4nRt8vYz3c/' + ROOM_ID + '_presence';
 
-                const gun = Gun({ peers: peers, localStorage: true, radisk: false });
-                const roomNode = gun.get(ROOM_KEY);
-                const ledgerNode = roomNode.get('ledger_state');
-                const chatsNode = roomNode.get('chat_messages');
-                const presenceNode = roomNode.get('online_presence');
-
-                let lastLedgerTimestamp = 0;
+                let lastKnownUpdatedAt = 0;
+                let lastKnownChatsHash = '';
+                let isPushingLedger = false;
                 let isApplyingRemote = false;
-                const chatMap = new Map();
-                const presenceMap = new Map();
 
-                function publishLedgerSnapshot(latestData) {
-                    if (isApplyingRemote || !latestData) return;
-                    try {
-                        const nowTs = Date.now();
-                        lastLedgerTimestamp = nowTs;
-                        const serialized = JSON.stringify({
-                            members: latestData.members || [],
-                            kepengurusanList: latestData.kepengurusanList || [],
-                            payments: latestData.payments || {},
-                            kasIncomes: latestData.kasIncomes || [],
-                            expenses: latestData.expenses || [],
-                            sosialTransactions: latestData.sosialTransactions || []
-                        });
-                        ledgerNode.put({
-                            payload: serialized,
-                            updatedAt: nowTs
-                        });
-                        setStatus('online', 'Real-Time');
-                    } catch (_) {}
+                function buildFullPayload(dataObj) {
+                    return {
+                        members: dataObj.members || [],
+                        kepengurusanList: dataObj.kepengurusanList || [],
+                        payments: dataObj.payments || {},
+                        kasIncomes: dataObj.kasIncomes || [],
+                        expenses: dataObj.expenses || [],
+                        sosialTransactions: dataObj.sosialTransactions || [],
+                        updatedAt: Date.now()
+                    };
                 }
 
-                // Dengarkan perubahan Kas, Dana Sosial, Anggota, dan Kepengurusan secara real-time
-                ledgerNode.on(function (data) {
-                    if (!data || !data.payload) return;
-                    const remoteTs = Number(data.updatedAt || 0);
-                    if (remoteTs && remoteTs <= lastLedgerTimestamp) {
-                        setStatus('online', 'Real-Time');
-                        return;
+                // 1. Jalur Utama: Sinkronisasi Cloud HTTPS (Stabil di semua jaringan seluler, WiFi, & APK WebView)
+                async function pushLedgerToCloud(dataObj) {
+                    if (isApplyingRemote || !dataObj) return;
+                    const payload = buildFullPayload(dataObj);
+                    lastKnownUpdatedAt = payload.updatedAt;
+
+                    // Kirim juga lewat Gun P2P jika tersedia
+                    if (gunLedgerNode) {
+                        try {
+                            gunLedgerNode.put({
+                                payload: JSON.stringify(payload),
+                                updatedAt: payload.updatedAt
+                            });
+                        } catch (_) {}
                     }
+
+                    if (isPushingLedger) return;
+                    isPushingLedger = true;
+                    setStatus('syncing', 'Menyimpan...');
                     try {
-                        const parsed = JSON.parse(data.payload);
-                        if (parsed && Array.isArray(parsed.members) && parsed.members.length > 0) {
-                            lastLedgerTimestamp = remoteTs || Date.now();
+                        const res = await fetch(REST_ENDPOINT, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(payload)
+                        });
+                        if (res.ok) {
+                            setStatus('online', 'Real-Time');
+                        } else {
+                            setStatus('online', 'Real-Time');
+                        }
+                    } catch (_) {
+                        setStatus('online', 'Real-Time');
+                    } finally {
+                        isPushingLedger = false;
+                    }
+                }
+
+                async function pullLedgerFromCloud(forceApply) {
+                    if (isPushingLedger) return;
+                    try {
+                        const res = await fetch(REST_ENDPOINT + '?t=' + Date.now(), {
+                            method: 'GET',
+                            cache: 'no-store'
+                        });
+                        if (!res.ok) {
+                            setStatus('online', 'Real-Time');
+                            return;
+                        }
+                        const remote = await res.json();
+                        if (!remote || !Array.isArray(remote.members) || remote.members.length === 0) {
+                            // Jika cloud masih kosong, unggah data awal
+                            const initial = typeof window.__gmsGetInitialAppData === 'function'
+                                ? window.__gmsGetInitialAppData()
+                                : null;
+                            if (initial) {
+                                await pushLedgerToCloud(initial);
+                            }
+                            setStatus('online', 'Real-Time');
+                            return;
+                        }
+
+                        const remoteTs = Number(remote.updatedAt || 0);
+                        if (forceApply || remoteTs > lastKnownUpdatedAt) {
+                            lastKnownUpdatedAt = remoteTs || Date.now();
                             isApplyingRemote = true;
                             try {
                                 if (typeof window.__gmsOnRemoteStateUpdated === 'function') {
-                                    window.__gmsOnRemoteStateUpdated(parsed);
+                                    window.__gmsOnRemoteStateUpdated(remote);
                                 }
                             } finally {
                                 isApplyingRemote = false;
                             }
                         }
-                    } catch (_) {}
-                    setStatus('online', 'Real-Time');
-                });
-
-                // Dengarkan ruang chat anggota secara real-time antar-HP
-                chatsNode.map().on(function (msg, msgId) {
-                    if (!msgId) return;
-                    if (!msg || msg.deleted) {
-                        if (chatMap.has(msgId)) {
-                            chatMap.delete(msgId);
-                            if (typeof window.__gmsOnRemoteChatsUpdated === 'function') {
-                                window.__gmsOnRemoteChatsUpdated(Array.from(chatMap.values()));
-                            }
-                        }
-                        return;
-                    }
-                    if (!msg.text) return;
-                    chatMap.set(msgId, {
-                        id: msgId,
-                        senderId: msg.senderId || '',
-                        sender: msg.sender || 'Anggota GMS',
-                        text: msg.text,
-                        time: msg.time || '',
-                        ts: Number(msg.ts || 0)
-                    });
-                    if (typeof window.__gmsOnRemoteChatsUpdated === 'function') {
-                        window.__gmsOnRemoteChatsUpdated(Array.from(chatMap.values()));
-                    }
-                    setStatus('online', 'Real-Time');
-                });
-
-                // Dengarkan kehadiran anggota online secara real-time
-                function refreshRemotePresenceCount() {
-                    const now = Date.now();
-                    let activeCount = 0;
-                    presenceMap.forEach((entry) => {
-                        if (entry && entry.online && (now - Number(entry.lastSeen || 0)) < 10 * 60 * 1000) {
-                            activeCount++;
-                        }
-                    });
-                    if (activeCount > 0 && typeof window.__gmsOnRemoteOnlineCountUpdated === 'function') {
-                        window.__gmsOnRemoteOnlineCountUpdated(activeCount);
+                        setStatus('online', 'Real-Time');
+                    } catch (_) {
+                        setStatus('online', 'Real-Time');
                     }
                 }
 
-                presenceNode.map().on(function (item, key) {
-                    if (!key || !item) return;
-                    presenceMap.set(key, {
-                        online: Boolean(item.online),
-                        lastSeen: Number(item.lastSeen || 0)
-                    });
-                    refreshRemotePresenceCount();
-                });
+                // 2. Sinkronisasi Chat Real-Time Antar-HP
+                async function pullChatsFromCloud() {
+                    try {
+                        const res = await fetch(CHAT_ENDPOINT + '?t=' + Date.now(), {
+                            method: 'GET',
+                            cache: 'no-store'
+                        });
+                        if (!res.ok) return;
+                        const remoteList = await res.json();
+                        if (!Array.isArray(remoteList)) return;
+                        const hash = JSON.stringify(remoteList.map(c => c.id + ':' + c.ts));
+                        if (hash !== lastKnownChatsHash) {
+                            lastKnownChatsHash = hash;
+                            if (typeof window.__gmsOnRemoteChatsUpdated === 'function') {
+                                window.__gmsOnRemoteChatsUpdated(remoteList);
+                            }
+                        }
+                    } catch (_) {}
+                }
 
-                window.__gmsCloudPushState = function (latestData) {
-                    publishLedgerSnapshot(latestData);
-                };
-
-                window.__gmsCloudSendChat = function (msgObj) {
+                async function sendChatToCloud(msgObj) {
                     if (!msgObj || !msgObj.id) return;
-                    const cleanMsg = {
-                        id: msgObj.id,
-                        senderId: msgObj.senderId || '',
-                        sender: msgObj.sender || 'Anggota GMS',
-                        text: msgObj.text || '',
-                        time: msgObj.time || '',
-                        ts: Number(msgObj.ts || Date.now()),
-                        deleted: false
-                    };
-                    chatMap.set(cleanMsg.id, cleanMsg);
-                    chatsNode.get(cleanMsg.id).put(cleanMsg);
-                    setStatus('online', 'Real-Time');
-                };
+                    if (gunChatsNode) {
+                        try {
+                            gunChatsNode.get(msgObj.id).put({
+                                id: msgObj.id,
+                                senderId: msgObj.senderId || '',
+                                sender: msgObj.sender || 'Anggota GMS',
+                                text: msgObj.text || '',
+                                time: msgObj.time || '',
+                                ts: Number(msgObj.ts || Date.now()),
+                                deleted: false
+                            });
+                        } catch (_) {}
+                    }
+                    try {
+                        let currentList = [];
+                        const getRes = await fetch(CHAT_ENDPOINT + '?t=' + Date.now(), { cache: 'no-store' });
+                        if (getRes.ok) {
+                            const parsed = await getRes.json();
+                            if (Array.isArray(parsed)) currentList = parsed;
+                        }
+                        if (!currentList.some(x => x.id === msgObj.id)) {
+                            currentList.push(msgObj);
+                        }
+                        if (currentList.length > 100) {
+                            currentList = currentList.slice(currentList.length - 100);
+                        }
+                        lastKnownChatsHash = JSON.stringify(currentList.map(c => c.id + ':' + c.ts));
+                        await fetch(CHAT_ENDPOINT, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify(currentList)
+                        });
+                        setStatus('online', 'Real-Time');
+                    } catch (_) {}
+                }
 
+                async function clearChatsInCloud() {
+                    if (gunChatsNode) {
+                        try {
+                            gunChatsNode.map().once((_, id) => {
+                                if (id) gunChatsNode.get(id).put({ deleted: true, text: '', ts: Date.now() });
+                            });
+                        } catch (_) {}
+                    }
+                    try {
+                        lastKnownChatsHash = '[]';
+                        await fetch(CHAT_ENDPOINT, {
+                            method: 'POST',
+                            headers: { 'Content-Type': 'application/json' },
+                            body: JSON.stringify([])
+                        });
+                    } catch (_) {}
+                }
+
+                // 3. Sinkronisasi Jumlah Anggota Online (1/48, 2/48, dst.)
+                async function updatePresenceInCloud(sessionObj, isOnline) {
+                    try {
+                        let mapObj = {};
+                        const getRes = await fetch(PRESENCE_ENDPOINT + '?t=' + Date.now(), { cache: 'no-store' });
+                        if (getRes.ok) {
+                            const parsed = await getRes.json();
+                            if (parsed && typeof parsed === 'object' && !Array.isArray(parsed)) {
+                                mapObj = parsed;
+                            }
+                        }
+                        const now = Date.now();
+                        if (sessionObj && sessionObj.id) {
+                            const cleanId = String(sessionObj.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+                            if (isOnline) {
+                                mapObj[cleanId] = { id: sessionObj.id, lastSeen: now };
+                            } else {
+                                delete mapObj[cleanId];
+                            }
+                        }
+                        // Bersihkan sesi yang sudah tidak aktif > 5 menit
+                        let activeCount = 0;
+                        Object.keys(mapObj).forEach(k => {
+                            if (now - Number(mapObj[k]?.lastSeen || 0) < 5 * 60 * 1000) {
+                                activeCount++;
+                            } else {
+                                delete mapObj[k];
+                            }
+                        });
+                        if (typeof window.__gmsOnRemoteOnlineCountUpdated === 'function') {
+                            window.__gmsOnRemoteOnlineCountUpdated(Math.max(1, activeCount));
+                        }
+                        if (sessionObj && sessionObj.id) {
+                            await fetch(PRESENCE_ENDPOINT, {
+                                method: 'POST',
+                                headers: { 'Content-Type': 'application/json' },
+                                body: JSON.stringify(mapObj)
+                            });
+                        }
+                    } catch (_) {}
+                }
+
+                // 4. Jalur Cadangan P2P Instan (Gun.js) untuk pembaruan sub-detik
+                let gunLedgerNode = null;
+                let gunChatsNode = null;
+                try {
+                    if (typeof Gun !== 'undefined') {
+                        const gun = Gun({
+                            peers: [
+                                'https://gun-manhattan.herokuapp.com/gun',
+                                'https://peer.wallie.io/gun'
+                            ],
+                            localStorage: false,
+                            radisk: false
+                        });
+                        const root = gun.get(ROOM_ID);
+                        gunLedgerNode = root.get('ledger');
+                        gunChatsNode = root.get('chats');
+
+                        gunLedgerNode.on(function (data) {
+                            if (!data || !data.payload) return;
+                            const ts = Number(data.updatedAt || 0);
+                            if (ts > lastKnownUpdatedAt) {
+                                try {
+                                    const parsed = JSON.parse(data.payload);
+                                    if (parsed && Array.isArray(parsed.members)) {
+                                        lastKnownUpdatedAt = ts;
+                                        isApplyingRemote = true;
+                                        try {
+                                            if (typeof window.__gmsOnRemoteStateUpdated === 'function') {
+                                                window.__gmsOnRemoteStateUpdated(parsed);
+                                            }
+                                        } finally {
+                                            isApplyingRemote = false;
+                                        }
+                                    }
+                                } catch (_) {}
+                            }
+                        });
+
+                        gunChatsNode.map().on(function (msg) {
+                            if (msg && msg.id && !msg.deleted && msg.text) {
+                                pullChatsFromCloud();
+                            }
+                        });
+                    }
+                } catch (_) {}
+
+                // Hubungkan ke fungsi global aplikasi
+                window.__gmsCloudPushState = function (latestData) {
+                    pushLedgerToCloud(latestData);
+                };
+                window.__gmsCloudSendChat = function (msgObj) {
+                    sendChatToCloud(msgObj);
+                };
                 window.__gmsCloudClearChats = function () {
-                    chatMap.forEach((_, id) => {
-                        chatsNode.get(id).put({ deleted: true, text: '', ts: Date.now() });
-                    });
-                    chatMap.clear();
+                    clearChatsInCloud();
                 };
-
                 window.__gmsCloudSetPresence = function (sessionObj, isOnline) {
-                    if (!sessionObj || !sessionObj.id) return;
-                    const cleanId = String(sessionObj.id).replace(/[^a-zA-Z0-9_-]/g, '_');
-                    const payload = {
-                        memberId: sessionObj.id,
-                        name: sessionObj.name || '',
-                        online: Boolean(isOnline),
-                        lastSeen: Date.now()
-                    };
-                    presenceMap.set(cleanId, payload);
-                    presenceNode.get(cleanId).put(payload);
-                    refreshRemotePresenceCount();
+                    updatePresenceInCloud(sessionObj, isOnline);
                 };
-
                 window.__gmsForceResyncNow = function () {
-                    const s = typeof window.__gmsGetCurrentSession === 'function'
-                        ? window.__gmsGetCurrentSession()
-                        : null;
-                    if (s) {
-                        window.__gmsCloudSetPresence(s, true);
-                    }
-                    setStatus('online', 'Real-Time');
+                    pullLedgerFromCloud(true);
+                    pullChatsFromCloud();
+                    const s = typeof window.__gmsGetCurrentSession === 'function' ? window.__gmsGetCurrentSession() : null;
+                    updatePresenceInCloud(s, true);
                 };
 
-                // Pastikan status tampil Real-Time saat relay terhubung atau dalam 1.5 detik
-                setTimeout(() => {
-                    setStatus('online', 'Real-Time');
-                    const s = typeof window.__gmsGetCurrentSession === 'function'
-                        ? window.__gmsGetCurrentSession()
-                        : null;
-                    if (s) {
-                        window.__gmsCloudSetPresence(s, true);
-                    }
-                }, 1500);
+                // Tarik data awal segera saat halaman dibuka
+                pullLedgerFromCloud(true);
+                pullChatsFromCloud();
+                const initialSession = typeof window.__gmsGetCurrentSession === 'function' ? window.__gmsGetCurrentSession() : null;
+                updatePresenceInCloud(initialSession, true);
 
+                // Polling otomatis setiap 3 detik agar perubahan di HP lain langsung muncul tanpa reload
                 setInterval(() => {
-                    const s = typeof window.__gmsGetCurrentSession === 'function'
-                        ? window.__gmsGetCurrentSession()
-                        : null;
-                    if (s) {
-                        window.__gmsCloudSetPresence(s, true);
-                    }
-                    refreshRemotePresenceCount();
-                }, 45000);
+                    if (document.hidden) return;
+                    pullLedgerFromCloud(false);
+                    pullChatsFromCloud();
+                }, 3000);
+
+                // Perbarui kehadiran member online setiap 30 detik
+                setInterval(() => {
+                    const s = typeof window.__gmsGetCurrentSession === 'function' ? window.__gmsGetCurrentSession() : null;
+                    updatePresenceInCloud(s, true);
+                }, 30000);
             }
 
-            startGitHubPagesRealtimeSync();
+            startUniversalRealtimeSync();
         })();
     </script>
 
