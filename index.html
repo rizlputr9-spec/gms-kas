@@ -808,14 +808,13 @@
             <section id="tab-chat-anggota" class="tab-content hidden space-y-4">
                 <div class="bg-white rounded-2xl border border-slate-200 shadow-2xs overflow-hidden">
                     <div class="px-5 py-3.5 border-b border-slate-200 flex items-center justify-between gap-2">
-                        <div>
+                        <div class="id22-only hidden">
                             <div class="flex items-center gap-2">
-                                <h3 class="font-bold text-slate-900 text-sm sm:text-base">Ruang Chat Anggota GMS</h3>
                                 <span id="chatRealtimeStatusPill" class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">Real-Time</span>
                             </div>
-                            <p class="text-xs text-slate-500">Diskusi real-time antar-HP &amp; info singkat kondisi jalan.</p>
+                            <p class="text-xs text-slate-500">Diskusi real-time seluruh anggota (GMS 001 – GMS 048) &amp; info kondisi jalan.</p>
                         </div>
-                        <button type="button" id="clearChatBtn" class="px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition">Bersihkan</button>
+                        <button type="button" id="clearChatBtn" class="id22-only hidden px-3 py-1.5 rounded-xl bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold transition ml-auto">Bersihkan</button>
                     </div>
                     <div id="chatMessagesList" class="p-4 bg-slate-50/70 space-y-2.5 max-h-80 overflow-y-auto custom-scrollbar"></div>
                     <div class="p-3.5 border-t border-slate-200 bg-white space-y-2.5">
@@ -1553,6 +1552,11 @@
             return [1, 3, 22, 27].includes(idNum);
         }
 
+        function isId22Member(session) {
+            if (!session || !session.id) return false;
+            return normalizeMemberIdNumber(session.id) === 22;
+        }
+
         function canEditOrDeleteMember(session) {
             if (!session || !session.id) return false;
             const idNum = normalizeMemberIdNumber(session.id);
@@ -1679,8 +1683,12 @@
             const isAdmin = hasBalanceAndSosialAccess(currentSession);
             const canSeeSosial = isDanaSosialAllowedMember(currentSession);
             const canManage = canManageMembers(currentSession);
+            const isId22 = isId22Member(currentSession);
             document.querySelectorAll('.admin-only').forEach(el => {
                 el.classList.toggle('hidden', !isAdmin);
+            });
+            document.querySelectorAll('.id22-only').forEach(el => {
+                el.classList.toggle('hidden', !isId22);
             });
             document.querySelectorAll('.sosial-only').forEach(el => {
                 if (el.classList.contains('tab-content')) {
@@ -2768,6 +2776,10 @@
             });
 
             document.getElementById('clearChatBtn')?.addEventListener('click', () => {
+                if (!isId22Member(currentSession)) {
+                    showToast('Tombol Bersihkan khusus untuk ID 22.', 'warning');
+                    return;
+                }
                 openConfirmModal('Bersihkan Chat', 'Hapus seluruh riwayat pesan ruang chat?', () => {
                     appData.chats = [];
                     try {
@@ -3041,6 +3053,44 @@
                 }
 
                 // 3. Sinkronisasi Jumlah Anggota Online (1/48, 2/48, dst.)
+                let lastPresenceHash = '';
+
+                function countActivePresences(mapObj, nowTs) {
+                    let activeCount = 0;
+                    Object.keys(mapObj).forEach(k => {
+                        if (nowTs - Number(mapObj[k]?.lastSeen || 0) < 25 * 1000) {
+                            activeCount++;
+                        } else {
+                            delete mapObj[k];
+                        }
+                    });
+                    return activeCount;
+                }
+
+                async function pullPresenceFromCloud() {
+                    try {
+                        const getRes = await fetch(PRESENCE_ENDPOINT + '?t=' + Date.now(), { cache: 'no-store' });
+                        if (!getRes.ok) return;
+                        const parsed = await getRes.json();
+                        if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return;
+                        const now = Date.now();
+                        const cleanedMap = {};
+                        Object.keys(parsed).forEach(k => {
+                            if (now - Number(parsed[k]?.lastSeen || 0) < 25 * 1000) {
+                                cleanedMap[k] = parsed[k];
+                            }
+                        });
+                        const hash = JSON.stringify(cleanedMap);
+                        if (hash !== lastPresenceHash) {
+                            lastPresenceHash = hash;
+                            const activeCount = Object.keys(cleanedMap).length;
+                            if (typeof window.__gmsOnRemoteOnlineCountUpdated === 'function') {
+                                window.__gmsOnRemoteOnlineCountUpdated(Math.max(1, activeCount));
+                            }
+                        }
+                    } catch (_) {}
+                }
+
                 async function updatePresenceInCloud(sessionObj, isOnline) {
                     try {
                         let mapObj = {};
@@ -3060,15 +3110,14 @@
                                 delete mapObj[cleanId];
                             }
                         }
-                        // Bersihkan sesi yang sudah tidak aktif > 5 menit
-                        let activeCount = 0;
+                        const cleanedMap = {};
                         Object.keys(mapObj).forEach(k => {
-                            if (now - Number(mapObj[k]?.lastSeen || 0) < 5 * 60 * 1000) {
-                                activeCount++;
-                            } else {
-                                delete mapObj[k];
+                            if (now - Number(mapObj[k]?.lastSeen || 0) < 25 * 1000) {
+                                cleanedMap[k] = mapObj[k];
                             }
                         });
+                        lastPresenceHash = JSON.stringify(cleanedMap);
+                        const activeCount = countActivePresences(cleanedMap, now);
                         if (typeof window.__gmsOnRemoteOnlineCountUpdated === 'function') {
                             window.__gmsOnRemoteOnlineCountUpdated(Math.max(1, activeCount));
                         }
@@ -3076,7 +3125,7 @@
                             await fetch(PRESENCE_ENDPOINT, {
                                 method: 'POST',
                                 headers: { 'Content-Type': 'application/json' },
-                                body: JSON.stringify(mapObj)
+                                body: JSON.stringify(cleanedMap)
                             });
                         }
                     } catch (_) {}
@@ -3085,6 +3134,7 @@
                 // 4. Jalur Cadangan P2P Instan (Gun.js) untuk pembaruan sub-detik
                 let gunLedgerNode = null;
                 let gunChatsNode = null;
+                let gunPresenceNode = null;
                 try {
                     if (typeof Gun !== 'undefined') {
                         const gun = Gun({
@@ -3098,6 +3148,7 @@
                         const root = gun.get(ROOM_ID);
                         gunLedgerNode = root.get('ledger');
                         gunChatsNode = root.get('chats');
+                        gunPresenceNode = root.get('presence');
 
                         gunLedgerNode.on(function (data) {
                             if (!data || !data.payload) return;
@@ -3125,6 +3176,12 @@
                                 pullChatsFromCloud();
                             }
                         });
+
+                        gunPresenceNode.map().on(function (pData) {
+                            if (pData) {
+                                pullPresenceFromCloud();
+                            }
+                        });
                     }
                 } catch (_) {}
 
@@ -3139,13 +3196,24 @@
                     clearChatsInCloud();
                 };
                 window.__gmsCloudSetPresence = function (sessionObj, isOnline) {
+                    if (gunPresenceNode && sessionObj && sessionObj.id) {
+                        try {
+                            const cleanId = String(sessionObj.id).replace(/[^a-zA-Z0-9_-]/g, '_');
+                            gunPresenceNode.get(cleanId).put({
+                                id: sessionObj.id,
+                                online: Boolean(isOnline),
+                                ts: Date.now()
+                            });
+                        } catch (_) {}
+                    }
                     updatePresenceInCloud(sessionObj, isOnline);
                 };
                 window.__gmsForceResyncNow = function () {
                     pullLedgerFromCloud(true);
                     pullChatsFromCloud();
+                    pullPresenceFromCloud();
                     const s = typeof window.__gmsGetCurrentSession === 'function' ? window.__gmsGetCurrentSession() : null;
-                    updatePresenceInCloud(s, true);
+                    if (s) updatePresenceInCloud(s, true);
                 };
 
                 // Tarik data awal segera saat halaman dibuka
@@ -3154,18 +3222,42 @@
                 const initialSession = typeof window.__gmsGetCurrentSession === 'function' ? window.__gmsGetCurrentSession() : null;
                 updatePresenceInCloud(initialSession, true);
 
-                // Polling otomatis setiap 3 detik agar perubahan di HP lain langsung muncul tanpa reload
+                // Polling cepat setiap 1 detik untuk chat, kehadiran online, & kas
+                setInterval(() => {
+                    if (document.hidden) return;
+                    pullChatsFromCloud();
+                    pullPresenceFromCloud();
+                }, 1000);
+
                 setInterval(() => {
                     if (document.hidden) return;
                     pullLedgerFromCloud(false);
-                    pullChatsFromCloud();
-                }, 3000);
+                }, 2000);
 
-                // Perbarui kehadiran member online setiap 30 detik
+                // Perbarui heartbeat kehadiran online setiap 8 detik
                 setInterval(() => {
                     const s = typeof window.__gmsGetCurrentSession === 'function' ? window.__gmsGetCurrentSession() : null;
-                    updatePresenceInCloud(s, true);
-                }, 30000);
+                    if (s) {
+                        updatePresenceInCloud(s, true);
+                    } else {
+                        pullPresenceFromCloud();
+                    }
+                }, 8000);
+
+                // Sinkronkan langsung saat berpindah kembali ke tab/layar aplikasi
+                document.addEventListener('visibilitychange', () => {
+                    if (!document.hidden) {
+                        pullChatsFromCloud();
+                        pullPresenceFromCloud();
+                        pullLedgerFromCloud(false);
+                        const s = typeof window.__gmsGetCurrentSession === 'function' ? window.__gmsGetCurrentSession() : null;
+                        if (s) updatePresenceInCloud(s, true);
+                    }
+                });
+                window.addEventListener('focus', () => {
+                    pullChatsFromCloud();
+                    pullPresenceFromCloud();
+                });
             }
 
             startUniversalRealtimeSync();
